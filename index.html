@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👨‍💼 わちょんのExcel運用スッキリさん！</title>
+    
+    
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+    <script src="powershell-generator.js"></script>
+    <script src="batch-generator.js"></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="ai-excel-generator">
+        <div class="main-container">
+            <h1><span class="author">わちょんの</span>「もう<span class="chaos">カオス</span>にさせない！<span class="excel-title">Excel運用スッキリさん！</span>」</h1>
+            <div class="description">
+                <p>これまで数多のExcel業務をカオス化し、周りに散々迷惑をかけまくってきた主（わちょん）が開発した「Excel運用サポートツール」っぽい何かです。</p>
+                <p>PC作業初心者さん、Excel初心者さん、面倒くさがり屋さん達がExcel業務を任された時に起こしがちな↓</p>
+                <ul>
+                    <li>「やっべ、ミスって更新用FMT消しちゃったっすわ！保存もしてねぇやべぇ～オワタ！」みたいな、"うっかりミスが大惨事問題！"</li>
+                    <li>「さーせん！データのコピペの列ずれてましたさーせん！残業して修正しまっすわ！」みたいな、"ヒューマンエラー頻発問題！"</li>
+                    <li>「キミ。明日からこのExcel更新頼むよ。」→「はい…」→「俺のPCのデスクトップのどっかにFMTとデータがあるはずだから…更新しといて！」<br>→「…うわ…デスクトップぐちゃぐちゃ！そもそも元FMTどこやねんアホ！わかるか！」みたいな、"フォルダ運用/管理/引継ぎ/ド下手問題！"</li>
+                </ul>
+                <p>↑こういう地味～に起きがちな、割としょ～もない問題を少しでもマシにしたいがために作りました。</p>
+            </div>
+            <div class="section-container">
+                <!-- データアップロード -->
+                <div class="section-card">
+                    <h2 id="upload-section-title" class="section-title">📊 データアップロード（日本語対応）</h2>
+                    <div class="upload-area" id="uploadArea" style="background: rgba(59, 130, 246, 0.05); border-color: rgba(59, 130, 246, 0.3); color: #e2e8f0;">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 10px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <h3>CSVファイルをドラッグ&ドロップ</h3>
+                        <p>または クリックして選択</p>
+                        <input type="file" id="csvFile" class="file-input" accept=".csv">
+                    </div>
+
+                    <div id="dataPreview" style="display: none;">
+                        <h4>📋 データプレビュー</h4>
+                        <div id="dataPreviewContent" style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); padding: 15px; border-radius: 8px; margin: 10px 0; max-height: 200px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+
+                <!-- 要望入力 -->
+                <div class="section-card">
+                    <h2 class="section-title">🤖 AIでマクロを追加！</h2>
+                    <h4 class="section-title2">GPT5に頼んだマクロをFMTに埋めるよ！<br>(※動作は保証しないよ)</h4>
+                    <!-- AI使用設定 -->
+                    <div class="api-settings">
+                        
+                        <div class="ai-checkbox-container">
+                            <label class="ai-checkbox-label">
+                                <input type="checkbox" id="useAICheckbox" style="margin-right: 12px; transform: scale(1.3); accent-color: #3b82f6;">
+                                AI機能を使用する
+                            </label>
+                            <div class="ai-checkbox-description">
+                                使うにはOpenAIのAPIキーを準備してね！
+                            </div>
+                        </div>
+                    </div>
+                    
+                    
+                    <textarea id="aiPrompt" class="ai-textarea"
+                              placeholder="例：「サマリ」シートのみ値で別ファイルとして保存するマクロを追加して！"></textarea>
+                    
+                    <!-- AIマクロ追加実行ボタン -->
+                    <button id="analyzeDataBtn" class="generate-btn" style="margin-top: 15px; padding: 12px 30px; font-size: 16px;" disabled>
+                        🤖 AIマクロ追加
+                    </button>
+                    
+                    <!-- OpenAI API設定 -->
+                    <div id="apiKeySection" class="api-key-subsection" style="margin-top: 20px;">
+                        <h5>🔑 OpenAI API設定</h5>
+                        <input type="password" id="apiKeyInput" class="api-key-input" placeholder="OpenAI APIキーを入力" tabindex="0" autocomplete="off">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-top: 12px;">
+                            <button id="saveApiKey" class="api-btn">保存</button>
+                            <button id="removeApiKey" class="api-btn remove">削除</button>
+                            <span id="apiStatus" style="margin-left: 10px; font-weight: 500;"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- AI提案セクション -->
+                    <div id="aiSuggestions" class="ai-response" style="background: rgba(59, 130, 246, 0.05); color: #e2e8f0; display: none;">
+                        <h4 style="color: #e2e8f0;">🤖 AIマクロ提案</h4>
+                        <div id="aiSuggestionsContent" class="ai-response-content" style="background: rgba(0, 0, 0, 0.3); color: #e2e8f0;"></div>
+                    </div>
+
+                    <div id="aiResponse" class="ai-response" style="background: rgba(59, 130, 246, 0.05); color: #e2e8f0;">
+                        <h4 style="color: #e2e8f0;">VBAマクロコード</h4>
+                        <div id="aiResponseContent" class="ai-response-content" style="background: rgba(0, 0, 0, 0.3); color: #e2e8f0;"></div>
+                    </div>
+                </div>
+
+                <!-- Excelファイル作成 -->
+                <div class="section-card">
+                    <h2 class="section-title">🚀 ダウンロード！</h2>
+                    
+                    <div id="workflowSteps" class="workflow-steps">
+                        <div class="workflow-step">1. データをアップロード</div>
+                        <div id="step2" class="workflow-step">2. APIキーを設定（AI使用時）</div>
+                        <div id="step3" class="workflow-step">3. 追加マクロを指示</div>
+                        <div id="step4" class="workflow-step">4. AIマクロ追加ボタン（AI使用時）</div>
+                        <div class="workflow-step">5. ツールをダウンロード</div>
+                    </div>
+
+                    <button id="generateBtn" class="generate-btn" disabled>
+                        🚀 AI マクロ入りツールを生成
+                    </button>
+
+                    <div id="statusMessage" class="status-message"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+</body>
+</html>
